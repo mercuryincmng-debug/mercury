@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>株式会社Mercury | 家電リユース・買取・卸売</title>
+    <meta name="description" content="株式会社Mercuryは、新品・中古問わず不要な家電に再び価値を与え、循環型社会の実現に貢献します。">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- リセット & 基本設定 --- */
+        :root {
+            --primary-color: #00d2ff;
+            --secondary-color: #3a7bd5;
+            --bg-color: #0b0d17;
+            --text-color: #f0f0f0;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Montserrat', 'Noto Sans JP', sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: 0.3s;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* --- 背景アニメーション (Canvas) --- */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%);
+            /* 【修正】背景がクリックを邪魔しないようにする設定を追加 */
+            pointer-events: none;
+        }
+
+        /* --- ヘッダー --- */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(11, 13, 23, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            letter-spacing: 1px;
+        }
+
+        nav ul {
+            display: flex;
+            gap: 30px;
+        }
+
+        nav a {
+            font-size: 0.9rem;
+            font-weight: 500;
+            position: relative;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--primary-color);
+            transition: width 0.3s;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            nav { display: none; }
+            .logo { font-size: 1.2rem; }
+        }
+
+        /* --- 共通セクション設定 --- */
+        section {
+            padding: 100px 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+            /* 必要に応じて前面に出す */
+            position: relative; 
+            z-index: 1;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            background: linear-gradient(to right, var(--primary-color), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .section-title p {
+            color: #aaa;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+        }
+
+        /* --- ヒーローセクション --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+            position: relative;
+            opacity: 1;
+            transform: translateY(0);
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(0, 210, 255, 0.5);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 100%;
+            margin-bottom: 40px;
+            color: #ddd;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .hero-btn {
+            padding: 15px 40px;
+            background: linear-gradient(45deg, var(--secondary-color), var(--primary-color));
+            color: white;
+            border-radius: 30px;
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.4);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(0, 210, 255, 0.6);
+        }
+
+        @media (max-width: 900px) {
+            .hero h1 { font-size: 3rem; }
+            .hero p { 
+                font-size: 0.9rem; 
+                white-space: normal;
+            }
+        }
+
+        /* --- 理念 (Mission/Vision/Value) --- */
+        .mvv-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .mvv-card {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+            transition: transform 0.3s;
+        }
+
+        .mvv-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary-color);
+        }
+
+        .mvv-card h3 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .mvv-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        /* --- 事業内容 --- */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .service-card {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .service-content {
+            padding: 30px;
+            flex-grow: 1;
+        }
+
+        .service-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--primary-color);
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        .service-card ul {
+            margin-top: 15px;
+            list-style: disc inside;
+            color: #ccc;
+        }
+
+        /* 爆速買取のアース用リンク */
+        .earth-link-box {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .earth-link {
+            display: block;
+            background: linear-gradient(90deg, #111, #222);
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.3s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .earth-link:hover {
+            background: var(--primary-color);
+            color: #000;
+            box-shadow: 0 0 15px var(--primary-color);
+        }
+
+        /* ECモールロゴ風デザイン */
+        .mall-logos {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: flex-start;
+        }
+
+        .mall-logo {
+            background: #fff;
+            color: #333;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            font-family: sans-serif;
+            display: inline-flex;
+            align-items: center;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* リンクになっているロゴのみホバーエフェクト */
+        a.mall-logo:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.2);
+        }
+
+        /* 各モールのブランドカラー風アクセント */
+        .logo-amazon { border-bottom: 3px solid #FF9900; cursor: default; }
+        .logo-yahoo { border-bottom: 3px solid #FF0033; }
+        .logo-mercari { border-bottom: 3px solid #EA352C; }
+        .logo-auctions { border-bottom: 3px solid #F6B305; }
+
+
+        /* --- 強み --- */
+        .strengths-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .strength-item {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02));
+            padding: 20px 30px;
+            border-radius: 50px;
+            border: 1px solid var(--glass-border);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .strength-item::before {
+            content: '✔';
+            color: var(--primary-color);
+        }
+
+        /* --- 代表メッセージ --- */
+        .message-box {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            padding: 50px;
+            border-radius: 20px;
+            position: relative;
+        }
+
+        .message-box::before {
+            content: '"';
+            position: absolute;
+            top: -20px;
+            left: 30px;
+            font-size: 10rem;
+            color: rgba(255, 255, 255, 0.05);
+            font-family: serif;
+        }
+
+        .message-text {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        .representative-name {
+            text-align: right;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .representative-name span {
+            display: block;
+            font-size: 0.9rem;
+            color: #aaa;
+            font-weight: normal;
+        }
+
+        /* --- 会社概要 & 沿革 --- */
+        .profile-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+        }
+
+        @media (max-width: 900px) {
+            .profile-wrapper { grid-template-columns: 1fr; }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th, table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        table th {
+            width: 30%;
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .history-list {
+            border-left: 2px solid var(--primary-color);
+            padding-left: 20px;
+            margin-left: 10px;
+        }
+
+        .history-item {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .history-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 5px;
+            width: 10px;
+            height: 10px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary-color);
+        }
+
+        .history-year {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        /* --- お問い合わせ --- */
+        .contact-container {
+            text-align: center;
+            background: linear-gradient(135deg, rgba(0, 210, 255, 0.1), rgba(11, 13, 23, 0.8));
+            padding: 50px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            position: relative;
+            z-index: 10; /* ボタンを確実に前面に */
+        }
+
+        .contact-info {
+            font-size: 1.2rem;
+            margin: 30px 0;
+        }
+
+        .contact-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 15px 50px;
+            background-color: var(--primary-color);
+            color: #000;
+            border-radius: 5px;
+            font-weight: bold;
+            position: relative;
+            z-index: 20; /* 最前面に指定 */
+            cursor: pointer;
+        }
+
+        .contact-btn:hover {
+            background-color: #fff;
+        }
+
+        /* --- フッター --- */
+        footer {
+            text-align: center;
+            padding: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.8rem;
+            color: #777;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 背景アニメーション用Canvas -->
+    <!-- pointer-events: none をCSSで追加済み -->
+    <div id="canvas-container">
+        <canvas id="star-canvas"></canvas>
+    </div>
+
+    <!-- ヘッダー -->
+    <header>
+        <div class="logo">Mercury Inc.</div>
+        <nav>
+            <ul>
+                <li><a href="#mission">Philosophy</a></li>
+                <li><a href="#services">Service</a></li>
+                <li><a href="#message">Message</a></li>
+                <li><a href="#company">Company</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- ヒーローセクション -->
+    <section class="hero">
+        <h1>不要な家電に再び価値を。<br>循環型社会を創る。</h1>
+        <p>スピード・品質・信頼を軸に、中古家電リユース市場の未来を切り拓く</p>
+        <a href="#contact" class="hero-btn">お問い合わせ</a>
+    </section>
+
+    <!-- 企業理念 -->
+    <section id="mission">
+        <div class="section-title">
+            <h2>Mission / Vision / Value</h2>
+            <p>私たちの想い</p>
+        </div>
+        <div class="mvv-grid">
+            <div class="mvv-card">
+                <h3>Mission</h3>
+                <h4>存在意義</h4>
+                <p>不要な家電に再び価値を与え、<br>循環型社会の実現に貢献する。</p>
+            </div>
+            <div class="mvv-card">
+                <h3>Vision</h3>
+                <h4>目指す姿</h4>
+                <p>中古家電リユース市場で<br>最も信頼される企業を目指す。</p>
+            </div>
+            <div class="mvv-card">
+                <h3>Value</h3>
+                <h4>行動指針</h4>
+                <ul style="text-align: left; display: inline-block;">
+                    <li>・スピードと正確性</li>
+                    <li>・お客様第一の誠実な対応</li>
+                    <li>・品質へのこだわり</li>
+                    <li>・継続的な改善と挑戦</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- 事業内容 -->
+    <section id="services">
+        <div class="section-title">
+            <h2>Services</h2>
+            <p>事業内容</p>
+        </div>
+        <div class="services-grid">
+            <!-- 買取事業 -->
+            <div class="service-card">
+                <div class="service-content">
+                    <h3>買取事業</h3>
+                    <p>家電・PC周辺機器・ガジェットなど幅広く対応。新品・中古問わず、大型家電や故障品も柔軟に買取いたします。</p>
+                    <ul>
+                        <li>地域密着型の迅速対応</li>
+                        <li>新品・ジャンク品も相談可能</li>
+                    </ul>
+                    <!-- 爆速買取のアース リンク -->
+                    <div class="earth-link-box">
+                        <a href="https://bakusokukaitori.com/" target="_blank" class="earth-link">
+                            <span>🚀 爆速買取のアース</span>
+                            <span>↗</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <!-- 卸売事業 -->
+            <div class="service-card">
+                <div class="service-content">
+                    <h3>卸売事業</h3>
+                    <p>パートナー様向けに家電をロット販売。安定した在庫供給と厳格な品質管理をお約束します。</p>
+                    <ul>
+                        <li>業者様との長期取引</li>
+                        <li>徹底した在庫管理</li>
+                    </ul>
+                </div>
+            </div>
+            <!-- EC販売事業 -->
+            <div class="service-card">
+                <div class="service-content">
+                    <h3>EC販売事業</h3>
+                    <p>プロの検品・クリーニングを経た高品質な家電を、全国のお客様へお届けします。</p>
+                    <!-- モールロゴ風表記（リンク埋め込み済み） -->
+                    <div class="mall-logos">
+                        <span class="mall-logo logo-amazon">Amazon</span>
+                        <a href="https://store.shopping.yahoo.co.jp/mercury2022-shop/?sc_i=shp_pc_store-review-list_storerat" target="_blank" class="mall-logo logo-yahoo">Yahoo!ショッピング</a>
+                        <a href="https://jp.mercari.com/shops/profile/4mvqgaKP692DHiuknwTgTA" target="_blank" class="mall-logo logo-mercari">メルカリShops</a>
+                        <a href="https://auctions.yahoo.co.jp/seller/2egytv9JcCsFvqjKcbKd3T95boicc?user_type=c" target="_blank" class="mall-logo logo-auctions">ヤフオク!</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 強み -->
+    <section id="strengths">
+        <div class="section-title">
+            <h2>Strengths</h2>
+            <p>Mercuryの強み</p>
+        </div>
+        <div class="strengths-container">
+            <div class="strength-item">即日〜迅速な対応力</div>
+            <div class="strength-item">複数ECモールでの実績</div>
+            <div class="strength-item">徹底した品質管理</div>
+            <div class="strength-item">新品・大型・ジャンク柔軟対応</div>
+        </div>
+    </section>
+
+    <!-- 代表メッセージ -->
+    <section id="message">
+        <div class="section-title">
+            <h2>Message</h2>
+            <p>代表メッセージ</p>
+        </div>
+        <div class="message-box">
+            <div class="message-text">
+                <p>株式会社Mercuryは、「スピード」「誠実さ」「品質管理」を軸に、新品・中古問わず家電に新たな価値を創出するリユース事業を展開しています。<br>
+                創業以来、一つひとつの商品を丁寧に検品・クリーニングし、再び安心して使える状態でお客様へ届けることを使命としてきました。</p>
+                <br>
+                <p>買取・卸売・EC販売の3つのサービスを通じて、地域のお客様から全国のユーザーまで、より良い価値と体験を提供し続けます。<br>
+                今後も事業を通じて社会とお客様に貢献できる企業を目指してまいります。</p>
+            </div>
+            <div class="representative-name">
+                代表取締役<span>浦山 雄介</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 会社概要 & 沿革 -->
+    <section id="company">
+        <div class="section-title">
+            <h2>Company Profile</h2>
+            <p>会社概要</p>
+        </div>
+        <div class="profile-wrapper">
+            <!-- 会社概要 -->
+            <div>
+                <table>
+                    <tr><th>会社名</th><td>株式会社Mercury (Mercury Inc.)</td></tr>
+                    <tr><th>代表者</th><td>浦山 雄介</td></tr>
+                    <tr><th>所在地</th><td>〒335-0034 埼玉県戸田市笹目1丁目15番地1</td></tr>
+                    <tr><th>設立</th><td>2022年11月</td></tr>
+                    <tr><th>資本金</th><td>500万円</td></tr>
+                    <tr><th>許認可</th><td>古物商許可番号 埼玉県公安委員会 第431020058997号</td></tr>
+                    <tr><th>取引銀行</th><td>PAYPAY銀行、住信SBIネット銀行、飯能信用金庫</td></tr>
+                </table>
+            </div>
+            <!-- 沿革 -->
+            <div>
+                <h3 style="margin-bottom: 20px; color: var(--primary-color);">History</h3>
+                <div class="history-list">
+                    <div class="history-item">
+                        <div class="history-year">2022.11</div>
+                        <div class="history-desc">株式会社Mercury 設立</div>
+                    </div>
+                    <div class="history-item">
+                        <div class="history-year">2023 - 2025</div>
+                        <div class="history-desc">中古家電買取・販売事業を拡大<br>EC販路の多角化を展開</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- お問い合わせ -->
+    <section id="contact">
+        <div class="section-title">
+            <h2>Contact</h2>
+            <p>お問い合わせ</p>
+        </div>
+        <div class="contact-container">
+            <p>買取のご相談、卸売のお取引など、お気軽にお問い合わせください。</p>
+            <div class="contact-info">
+                <p>TEL: 048-400-2224</p>
+                <p style="font-size: 1rem; color: #ccc;">(受付時間: 平日 10:00～18:00)</p>
+                <p style="margin-top: 10px;">Email: info@mercury.jp.net</p>
+            </div>
+            <!-- メールリンク：確実に動作するように標準的な記述のみを使用 -->
+            <a href="mailto:info@mercury.jp.net" class="contact-btn">メールで問い合わせる</a>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 Mercury Inc. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // --- 1. 星空と流れる彗星のアニメーション ---
+        const canvas = document.getElementById('star-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let stars = [];
+        let comets = [];
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            const starCount = Math.floor(width * height / 4000);
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 2,
+                    opacity: Math.random(),
+                    speed: Math.random() * 0.2
+                });
+            }
+        }
+
+        function drawStars() {
+            ctx.clearRect(0, 0, width, height);
+            
+            ctx.fillStyle = '#fff';
+            stars.forEach(star => {
+                ctx.globalAlpha = star.opacity;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                star.y -= star.speed;
+                if (star.y < 0) star.y = height;
+            });
+
+            if (Math.random() < 0.01) {
+                comets.push({
+                    x: Math.random() * width,
+                    y: 0,
+                    length: Math.random() * 100 + 50,
+                    speed: Math.random() * 5 + 5,
+                    angle: Math.PI / 4 + (Math.random() * 0.2 - 0.1)
+                });
+            }
+
+            comets.forEach((comet, index) => {
+                ctx.beginPath();
+                const tailX = comet.x - Math.cos(comet.angle) * comet.length;
+                const tailY = comet.y - Math.sin(comet.angle) * comet.length;
+                
+                const gradient = ctx.createLinearGradient(comet.x, comet.y, tailX, tailY);
+                gradient.addColorStop(0, 'rgba(0, 210, 255, 1)');
+                gradient.addColorStop(1, 'rgba(0, 210, 255, 0)');
+                
+                ctx.strokeStyle = gradient;
+                ctx.lineWidth = 2;
+                ctx.moveTo(comet.x, comet.y);
+                ctx.lineTo(tailX, tailY);
+                ctx.stroke();
+
+                comet.x += Math.cos(comet.angle) * comet.speed;
+                comet.y += Math.sin(comet.angle) * comet.speed;
+
+                if (comet.y > height || comet.x > width) {
+                    comets.splice(index, 1);
+                }
+            });
+
+            requestAnimationFrame(drawStars);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        drawStars();
+
+        // --- 2. スクロール時のフェードインアニメーション ---
+        const observerOptions = {
+            threshold: 0.15 
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // --- 3. スムーズスクロール ---
+        // ページ内リンク（#から始まるもの）のみを対象にすることで、
+        // mailto: などの外部リンクを阻害しないようにしています。
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    const headerOffset = 80;
+                    const elementPosition = targetElement.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                    
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: "smooth"
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
